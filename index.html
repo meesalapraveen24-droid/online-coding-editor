@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeForge — Online Code Editor</title>
+    <meta name="description" content="CodeForge is a powerful online code editor with live preview, multi-language support, code execution, file saving, sharing, and a stunning dark interface.">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/material-darker.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/javascript/javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/xml/xml.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/htmlmixed/htmlmixed.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/css/css.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/python/python.min.js"></script>
+</head>
+<body>
+
+<!-- Loading Screen -->
+<div class="loading-screen" id="loadingScreen"><div class="loading-spinner"></div><div class="loading-text">⚡ Loading CodeForge...</div></div>
+
+<!-- Background Animation -->
+<div class="bg-animation"><div class="orb"></div><div class="orb"></div><div class="orb"></div></div>
+
+<!-- App -->
+<div class="app" id="app">
+
+    <!-- Header -->
+    <div class="header">
+        <div class="header-left">
+            <a href="#" class="logo">
+                <div class="logo-icon">⚙️</div>
+                <span class="logo-text">CodeForge</span>
+            </a>
+        </div>
+        <div class="header-center">
+            <button class="btn btn-icon" id="runBtn" title="Run Code (Ctrl+Enter)">▶️</button>
+            <button class="btn btn-icon" id="formatBtn" title="Format Code (Shift+Alt+F)">✨</button>
+            <button class="btn btn-icon" id="shareBtn" title="Share Code">📤</button>
+        </div>
+        <div class="header-right">
+            <button class="btn btn-icon" id="themeBtn" title="Toggle Theme">🌙</button>
+            <button class="btn btn-icon" id="settingsBtn" title="Settings">⚙️</button>
+            <button class="btn btn-icon" id="shortcutsBtn" title="Keyboard Shortcuts">⌨️</button>
+            <button class="btn btn-icon" id="zenBtn" title="Zen Mode (F11)">🖥️</button>
+        </div>
+    </div>
+
+    <!-- Tabs Bar -->
+    <div class="tabs-bar" id="tabsBar">
+        <button class="tab-add" id="newFileBtn" title="New File (Ctrl+N)">+</button>
+    </div>
+
+    <!-- Workspace -->
+    <div class="workspace">
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <button class="sidebar-btn" id="fileExplorerBtn" title="File Explorer">📁</button>
+            <button class="sidebar-btn" id="snippetsBtn" title="Code Snippets">📋</button>
+            <button class="sidebar-btn" id="searchBtn" title="Search (Ctrl+F)">🔍</button>
+            <div class="sidebar-spacer"></div>
+            <button class="sidebar-btn" id="consoleBtn" title="Console (Ctrl+`)">💻</button>
+        </div>
+
+        <!-- File Explorer Panel -->
+        <div class="file-explorer" id="fileExplorer">
+            <div class="file-explorer-header">
+                <span>Files</span>
+                <div class="file-explorer-actions">
+                    <button class="file-action-btn" id="newFileBtn2" title="New File">➕</button>
+                    <button class="file-action-btn" id="importBtn" title="Import Files">📂</button>
+                </div>
+            </div>
+            <div class="file-tree" id="fileTree"></div>
+        </div>
+
+        <!-- Snippets Panel -->
+        <div class="snippets-panel" id="snippetsPanel">
+            <div class="snippets-panel-header">
+                <span>Snippets</span>
+            </div>
+            <div class="snippets-list" id="snippetsList"></div>
+        </div>
+
+        <!-- Search Panel -->
+        <div class="search-panel" id="searchPanel">
+            <div class="search-panel-header">
+                <span>Search</span>
+            </div>
+            <div class="search-input-wrapper">
+                <input type="text" id="searchInput" placeholder="Search in files...">
+            </div>
+            <div class="search-results" id="searchResults"></div>
+        </div>
+
+        <!-- Panels -->
+        <div class="panels">
+
+            <!-- Editor Panel -->
+            <div class="editor-panel">
+                <div class="editor-container" id="editorContainer"></div>
+            </div>
+
+            <!-- Resize Handle -->
+            <div class="resize-handle" id="resizeHandle"></div>
+
+            <!-- Preview Panel -->
+            <div class="preview-panel" id="previewPanel">
+                <div class="panel-header">
+                    <div class="panel-header-left">
+                        <span class="panel-title">Preview</span>
+                        <div class="panel-dot" id="previewDot"></div>
+                    </div>
+                    <div class="panel-header-right">
+                        <button class="btn btn-icon" id="refreshBtn" title="Refresh Preview">🔄</button>
+                        <button class="btn btn-icon" id="previewModeBtn" title="Preview Mode"></button>
+                    </div>
+                </div>
+                <iframe class="preview-frame" id="previewFrame"></iframe>
+            </div>
+
+        </div>
+
+        <!-- Console Panel -->
+        <div class="console-panel" id="consolePanel">
+            <div class="console-body" id="consoleBody"></div>
+            <div class="console-input-row">
+                <span>&gt;</span>
+                <input type="text" class="console-input" id="consoleInput" placeholder="Enter JavaScript...">
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Status Bar -->
+    <div class="statusbar">
+        <div class="statusbar-left">
+            <span class="statusbar-item" id="fileStatus">No file open</span>
+            <span class="statusbar-item" id="cursorStatus">Ln 1, Col 1</span>
+        </div>
+        <div class="statusbar-right">
+            <span class="statusbar-item" id="langStatus">Plain Text</span>
+            <span class="statusbar-item" id="encodingStatus">UTF-8</span>
+            <span class="statusbar-item clickable" id="savedStatus">Unsaved</span>
+        </div>
+    </div>
+
+</div>
+
+<!-- Welcome Screen -->
+<div class="welcome-screen" id="welcomeScreen">
+    <div class="welcome-logo">💻</div>
+    <h1>Welcome to CodeForge</h1>
+    <p class="subtitle">A powerful online code editor with live preview, multi-language support, and a stunning dark interface.</p>
+    <div class="welcome-actions">
+        <button class="btn btn-primary" id="getStartedBtn">Get Started</button>
+        <button class="btn" id="loadExampleBtn">Load Example</button>
+        <button class="btn" id="importFilesBtn">Import Files</button>
+    </div>
+    <div class="shortcut-hints">
+        <div class="shortcut-hint"><kbd>Ctrl+N</kbd> New File</div>
+        <div class="shortcut-hint"><kbd>Ctrl+S</kbd> Save</div>
+        <div class="shortcut-hint"><kbd>Ctrl+Enter</kbd> Run</div>
+        <div class="shortcut-hint"><kbd>F11</kbd> Zen Mode</div>
+    </div>
+</div>
+
+<!-- Modals -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal" id="modal">
+        <h2 id="modalTitle">Modal Title</h2>
+        <p id="modalDesc">Modal description</p>
+        <div id="modalBody"></div>
+        <div class="modal-footer">
+            <button class="btn" id="modalCancelBtn">Cancel</button>
+            <button class="btn btn-primary" id="modalOkBtn">OK</button>
+        </div>
+    </div>
+</div>
+
+<!-- Command Palette -->
+<div class="command-palette-overlay" id="commandPaletteOverlay">
+    <div class="command-palette">
+        <input type="text" class="command-palette-input" id="commandPaletteInput" placeholder="Type a command...">
+        <div class="command-list" id="commandList"></div>
+    </div>
+</div>
+
+<!-- Settings Modal -->
+<div class="settings-overlay" id="settingsOverlay">
+    <div class="settings-modal">
+        <div class="settings-header">
+            <h2>Settings</h2>
+            <button class="btn btn-icon" id="closeSettingsBtn">✕</button>
+        </div>
+        <div class="settings-body" id="settingsBody"></div>
+    </div>
+</div>
+
+<!-- Saved Files Modal -->
+<div class="saved-files-overlay" id="savedFilesOverlay">
+    <div class="saved-files-modal">
+        <div class="saved-files-header">
+            <h2>💾 Saved Files</h2>
+            <button class="btn btn-icon" id="closeSavedFilesBtn">✕</button>
+        </div>
+        <div class="saved-files-body" id="savedFilesBody"></div>
+        <div class="saved-files-footer">
+            <span class="file-count" id="fileCount">0 files</span>
+            <button class="btn btn-danger" id="clearAllBtn">Clear All</button>
+        </div>
+    </div>
+</div>
+
+<!-- Shortcuts Modal -->
+<div class="shortcuts-overlay" id="shortcutsOverlay">
+    <div class="shortcuts-modal">
+        <div class="shortcuts-grid" id="shortcutsGrid"></div>
+    </div>
+</div>
+
+<!-- Share Modal -->
+<div class="share-modal" id="shareModal">
+    <h2>Share Your Code</h2>
+    <p>Copy the link below to share your code with others.</p>
+    <textarea class="share-url" id="shareUrl" readonly></textarea>
+    <div class="modal-footer">
+        <button class="btn" id="copyShareBtn">Copy Link</button>
+        <button class="btn btn-primary" id="closeShareBtn">Done</button>
+    </div>
+</div>
+
+<!-- Drop Overlay -->
+<div class="drop-overlay" id="dropOverlay">
+    <div style="font-size: 48px;">☁️</div>
+    <p>Drop your files here</p>
+    <p class="sub">to import them into CodeForge</p>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
